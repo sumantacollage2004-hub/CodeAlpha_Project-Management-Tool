@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowBoard — Collaborative Project Management</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════════ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-bg">
+    <div class="auth-blob blob1"></div>
+    <div class="auth-blob blob2"></div>
+    <div class="auth-blob blob3"></div>
+    <div class="auth-grid"></div>
+  </div>
+  <div class="auth-container">
+    <div class="auth-brand">
+      <div class="brand-icon"><i class="fa-solid fa-layer-group"></i></div>
+      <span class="brand-name">FlowBoard</span>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Sign In</button>
+        <button class="auth-tab" data-tab="register">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <div class="auth-form active" id="login-form">
+        <h2>Welcome back</h2>
+        <p class="auth-sub">Sign in to your workspace</p>
+        <div class="input-group">
+          <label>Email</label>
+          <div class="input-wrap"><i class="fa fa-envelope"></i><input type="email" id="login-email" placeholder="you@example.com" /></div>
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <div class="input-wrap"><i class="fa fa-lock"></i><input type="password" id="login-password" placeholder="••••••••" /></div>
+        </div>
+        <div class="auth-error" id="login-error"></div>
+        <button class="btn-primary full" id="login-btn">Sign In <i class="fa fa-arrow-right"></i></button>
+        <div class="auth-demo">
+          <span>Try demo accounts:</span>
+          <button class="demo-btn" data-email="alice@demo.com" data-pass="demo123">Alice</button>
+          <button class="demo-btn" data-email="bob@demo.com" data-pass="demo123">Bob</button>
+          <button class="demo-btn" data-email="carol@demo.com" data-pass="demo123">Carol</button>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div class="auth-form" id="register-form">
+        <h2>Join FlowBoard</h2>
+        <p class="auth-sub">Start managing projects together</p>
+        <div class="input-group">
+          <label>Full Name</label>
+          <div class="input-wrap"><i class="fa fa-user"></i><input type="text" id="reg-name" placeholder="Jane Doe" /></div>
+        </div>
+        <div class="input-group">
+          <label>Email</label>
+          <div class="input-wrap"><i class="fa fa-envelope"></i><input type="email" id="reg-email" placeholder="you@example.com" /></div>
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <div class="input-wrap"><i class="fa fa-lock"></i><input type="password" id="reg-password" placeholder="Min. 6 characters" /></div>
+        </div>
+        <div class="auth-error" id="reg-error"></div>
+        <button class="btn-primary full" id="register-btn">Create Account <i class="fa fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════════ -->
+<div id="app-screen" class="screen">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-icon small"><i class="fa-solid fa-layer-group"></i></div>
+      <span class="brand-name">FlowBoard</span>
+      <button class="sidebar-toggle" id="sidebar-toggle"><i class="fa fa-bars"></i></button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar" id="sidebar-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-username">Alice</div>
+        <div class="user-status"><span class="status-dot"></span> Online</div>
+      </div>
+      <button class="icon-btn" id="logout-btn" title="Sign out"><i class="fa fa-sign-out-alt"></i></button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="dashboard"><i class="fa fa-home"></i><span>Dashboard</span></button>
+      <button class="nav-item" data-view="my-tasks"><i class="fa fa-check-square"></i><span>My Tasks</span></button>
+      <button class="nav-item" data-view="notifications"><i class="fa fa-bell"></i><span>Notifications</span><span class="badge" id="notif-badge">0</span></button>
+    </nav>
+
+    <div class="sidebar-section">
+      <div class="section-header">
+        <span>Projects</span>
+        <button class="icon-btn" id="new-project-btn" title="New project"><i class="fa fa-plus"></i></button>
+      </div>
+      <div class="project-list" id="sidebar-projects"></div>
+    </div>
+
+    <div class="sidebar-section members-section">
+      <div class="section-header"><span>Team</span></div>
+      <div class="team-list" id="sidebar-team"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn mobile-menu" id="mobile-menu-btn"><i class="fa fa-bars"></i></button>
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <i class="fa fa-search"></i>
+          <input type="text" id="global-search" placeholder="Search tasks…" />
+        </div>
+        <div class="ws-indicator" id="ws-indicator" title="Real-time connected">
+          <span class="ws-dot"></span><span class="ws-label">Live</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEWS -->
+    <div class="view-container">
+
+      <!-- DASHBOARD VIEW -->
+      <div class="view active" id="view-dashboard">
+        <div class="dashboard-stats" id="dashboard-stats"></div>
+        <div class="dashboard-grid">
+          <div class="dash-card">
+            <h3><i class="fa fa-clock"></i> Recent Activity</h3>
+            <div class="activity-feed" id="activity-feed"><p class="empty-state">No recent activity.</p></div>
+          </div>
+          <div class="dash-card">
+            <h3><i class="fa fa-calendar-check"></i> Upcoming Deadlines</h3>
+            <div class="deadline-list" id="deadline-list"><p class="empty-state">No deadlines set.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MY TASKS VIEW -->
+      <div class="view" id="view-my-tasks">
+        <div class="my-tasks-filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="todo">To Do</button>
+          <button class="filter-btn" data-filter="in-progress">In Progress</button>
+          <button class="filter-btn" data-filter="done">Done</button>
+        </div>
+        <div class="task-list-container" id="my-tasks-list"></div>
+      </div>
+
+      <!-- NOTIFICATIONS VIEW -->
+      <div class="view" id="view-notifications">
+        <div class="notif-header">
+          <h3>Notifications</h3>
+          <button class="btn-ghost" id="clear-notifs">Mark all read</button>
+        </div>
+        <div class="notif-list" id="notif-list"><p class="empty-state">You're all caught up!</p></div>
+      </div>
+
+      <!-- PROJECT BOARD VIEW -->
+      <div class="view" id="view-board">
+        <div class="board-header">
+          <div class="board-header-left">
+            <div class="project-color-dot" id="board-color-dot"></div>
+            <h2 id="board-title">Project Board</h2>
+            <span class="project-meta" id="board-meta"></span>
+          </div>
+          <div class="board-header-right">
+            <div class="board-members" id="board-members-display"></div>
+            <button class="btn-secondary" id="manage-members-btn"><i class="fa fa-user-plus"></i> Members</button>
+            <button class="btn-primary" id="add-column-btn"><i class="fa fa-plus"></i> Add Column</button>
+          </div>
+        </div>
+        <div class="board-canvas" id="board-canvas"></div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════ -->
+
+<!-- New Project Modal -->
+<div class="modal-overlay" id="modal-new-project">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Create New Project</h3>
+      <button class="modal-close"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="input-group">
+        <label>Project Name</label>
+        <input type="text" id="new-proj-name" placeholder="e.g. Website Redesign" />
+      </div>
+      <div class="input-group">
+        <label>Description</label>
+        <textarea id="new-proj-desc" placeholder="What is this project about?" rows="3"></textarea>
+      </div>
+      <div class="input-group">
+        <label>Color</label>
+        <div class="color-picker" id="proj-color-picker">
+          <div class="color-swatch selected" data-color="#6C63FF" style="background:#6C63FF"></div>
+          <div class="color-swatch" data-color="#FF6584" style="background:#FF6584"></div>
+          <div class="color-swatch" data-color="#43B89C" style="background:#43B89C"></div>
+          <div class="color-swatch" data-color="#F5A623" style="background:#F5A623"></div>
+          <div class="color-swatch" data-color="#4A90E2" style="background:#4A90E2"></div>
+          <div class="color-swatch" data-color="#E84393" style="background:#E84393"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost modal-cancel">Cancel</button>
+      <button class="btn-primary" id="create-project-btn">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- Task Detail Modal -->
+<div class="modal-overlay" id="modal-task-detail">
+  <div class="modal modal-wide">
+    <div class="modal-header" id="task-modal-header">
+      <div class="task-modal-title-wrap">
+        <div class="task-status-badge" id="task-modal-status"></div>
+        <h3 contenteditable="true" id="task-modal-title">Task Title</h3>
+      </div>
+      <button class="modal-close"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="modal-body task-modal-body">
+      <div class="task-detail-left">
+        <div class="task-section">
+          <h4><i class="fa fa-align-left"></i> Description</h4>
+          <textarea id="task-modal-desc" placeholder="Add a description…" rows="4"></textarea>
+        </div>
+        <div class="task-section">
+          <h4><i class="fa fa-paperclip"></i> Checklist</h4>
+          <div class="checklist" id="task-checklist"></div>
+          <div class="checklist-add">
+            <input type="text" id="checklist-input" placeholder="Add checklist item…" />
+            <button class="btn-ghost" id="add-checklist-btn"><i class="fa fa-plus"></i></button>
+          </div>
+        </div>
+        <div class="task-section comments-section">
+          <h4><i class="fa fa-comments"></i> Comments <span id="comment-count" class="badge-sm"></span></h4>
+          <div class="comments-list" id="comments-list"></div>
+          <div class="comment-input-wrap">
+            <div class="avatar sm" id="comment-avatar">A</div>
+            <div class="comment-box-wrap">
+              <textarea id="comment-input" placeholder="Write a comment…" rows="2"></textarea>
+              <div class="comment-actions">
+                <button class="btn-primary sm" id="post-comment-btn">Post Comment</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="task-detail-right">
+        <div class="task-meta-card">
+          <div class="meta-item">
+            <label><i class="fa fa-user"></i> Assignee</label>
+            <select id="task-assignee"></select>
+          </div>
+          <div class="meta-item">
+            <label><i class="fa fa-flag"></i> Priority</label>
+            <select id="task-priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="meta-item">
+            <label><i class="fa fa-calendar"></i> Due Date</label>
+            <input type="date" id="task-due-date" />
+          </div>
+          <div class="meta-item">
+            <label><i class="fa fa-tag"></i> Labels</label>
+            <div class="label-editor" id="task-labels"></div>
+            <input type="text" id="label-input" placeholder="Add label + Enter" />
+          </div>
+        </div>
+        <button class="btn-danger full" id="delete-task-btn"><i class="fa fa-trash"></i> Delete Task</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost modal-cancel">Cancel</button>
+      <button class="btn-primary" id="save-task-btn">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Members Modal -->
+<div class="modal-overlay" id="modal-members">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Manage Project Members</h3>
+      <button class="modal-close"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="input-group">
+        <label>Add Member</label>
+        <div class="member-search-wrap">
+          <input type="text" id="member-search" placeholder="Search users by name or email…" />
+          <button class="btn-primary sm" id="add-member-btn">Add</button>
+        </div>
+        <div class="member-suggestions" id="member-suggestions"></div>
+      </div>
+      <div class="current-members" id="current-members-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary modal-cancel">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Column Modal -->
+<div class="modal-overlay" id="modal-add-column">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3>Add Column</h3>
+      <button class="modal-close"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="input-group">
+        <label>Column Name</label>
+        <input type="text" id="new-col-name" placeholder="e.g. In Review" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost modal-cancel">Cancel</button>
+      <button class="btn-primary" id="create-column-btn">Add Column</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- WebSocket Activity Ticker -->
+<div class="ws-ticker" id="ws-ticker"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
